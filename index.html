@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catatan Keyword & Kategori</title>
+<style>
+  :root{
+    --bg:#f4f6fb;
+    --card:#ffffff;
+    --text:#1f2937;
+    --muted:#6b7280;
+    --primary:#4f46e5;
+    --primary-dark:#4338ca;
+    --danger:#e11d48;
+    --border:#e5e7eb;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    padding:24px 16px;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:linear-gradient(180deg,#eef2ff 0%,var(--bg) 240px);
+    color:var(--text);
+  }
+  .app{max-width:880px;margin:0 auto}
+  h1{font-size:1.4rem;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:.9rem;margin-bottom:18px}
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:16px;
+    box-shadow:0 6px 20px rgba(15,23,42,.06);
+    margin-bottom:18px;
+  }
+
+  form{display:grid;grid-template-columns:1fr 1fr auto;gap:10px}
+  @media (max-width:640px){
+    form{grid-template-columns:1fr}
+  }
+
+  input,select{
+    width:100%;
+    padding:11px 12px;
+    border:1px solid var(--border);
+    border-radius:10px;
+    font-size:.95rem;
+    background:#fff;
+    color:var(--text);
+    outline:none;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  input:focus,select:focus{
+    border-color:var(--primary);
+    box-shadow:0 0 0 3px rgba(79,70,229,.15);
+  }
+
+  button{
+    cursor:pointer;
+    border:none;
+    border-radius:10px;
+    font-size:.95rem;
+    font-weight:600;
+    padding:11px 18px;
+    transition:background .15s, transform .05s;
+  }
+  button:active{transform:scale(.98)}
+  .btn-primary{background:var(--primary);color:#fff}
+  .btn-primary:hover{background:var(--primary-dark)}
+  .btn-ghost{background:#f3f4f6;color:#374151;padding:9px 14px;font-size:.85rem}
+  .btn-ghost:hover{background:#e5e7eb}
+  .btn-danger{background:#fee2e2;color:var(--danger);padding:9px 14px;font-size:.85rem}
+  .btn-danger:hover{background:#fecaca}
+
+  .toolbar{
+    display:flex;gap:10px;flex-wrap:wrap;
+    align-items:center;justify-content:space-between;
+    margin-bottom:14px;
+  }
+  .toolbar-left{display:flex;gap:10px;flex-wrap:wrap;flex:1}
+  .toolbar-left input{min-width:180px}
+  .toolbar-left select{min-width:150px;width:auto}
+
+  .count{font-size:.85rem;color:var(--muted);white-space:nowrap}
+
+  .group{margin-bottom:16px}
+  .group-title{
+    display:flex;align-items:center;gap:8px;
+    font-size:.9rem;font-weight:700;
+    margin:0 0 8px 2px;
+  }
+  .dot{width:10px;height:10px;border-radius:50%;flex:none}
+  .badge{
+    background:#eef2ff;color:var(--primary-dark);
+    font-size:.72rem;font-weight:700;
+    padding:2px 8px;border-radius:99px;
+  }
+
+  .items{display:flex;flex-direction:column;gap:8px}
+  .item{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:11px 14px;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  .item:hover{border-color:#c7d2fe;box-shadow:0 3px 10px rgba(79,70,229,.08)}
+  .kw{font-size:.95rem;word-break:break-word}
+  .del{
+    background:transparent;color:#9ca3af;
+    font-size:1.1rem;line-height:1;padding:6px 10px;border-radius:8px;
+  }
+  .del:hover{background:#fee2e2;color:var(--danger)}
+
+  .empty{
+    text-align:center;color:var(--muted);
+    padding:34px 12px;font-size:.92rem;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>📝 Catatan Keyword &amp; Kategori</h1>
+  <p class="sub">Tambahkan keyword, pilih/tulis kategori, lalu simpan. Data tersimpan otomatis di browser.</p>
+
+  <div class="card">
+    <form id="noteForm">
+      <input id="keyword" type="text" placeholder="Keyword (mis. skincare niacinamide)" autocomplete="off" required>
+      <input id="category" type="text" list="categoryList" placeholder="Kategori (mis. Kecantikan)" autocomplete="off" required>
+      <datalist id="categoryList">
+        <option value="Makanan &amp; Minuman"></option>
+        <option value="Kesehatan"></option>
+        <option value="Kecantikan &amp; Perawatan Diri"></option>
+        <option value="Fashion &amp; Aksesoris"></option>
+        <option value="Jasa &amp; Layanan"></option>
+        <option value="Mainan, Hobi &amp; Koleksi"></option>
+        <option value="Bayi &amp; Rumah Tangga"></option>
+        <option value="Kendaraan"></option>
+        <option value="Lainnya"></option>
+      </datalist>
+      <button type="submit" class="btn-primary">Simpan</button>
+    </form>
+  </div>
+
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <input id="search" type="search" placeholder="🔍 Cari keyword / kategori...">
+      <select id="filterCat">
+        <option value="">Semua kategori</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <span class="count" id="count">0 catatan</span>
+      <button class="btn-danger" id="clearAll" type="button">Hapus semua</button>
+    </div>
+  </div>
+
+  <div id="notes"></div>
+</div>
+
+<script>
+(function () {
+  const STORAGE_KEY = 'keyword-notes-v1';
+
+  const form      = document.getElementById('noteForm');
+  const keywordEl = document.getElementById('keyword');
+  const categoryEl= document.getElementById('category');
+  const searchEl  = document.getElementById('search');
+  const filterEl  = document.getElementById('filterCat');
+  const notesEl   = document.getElementById('notes');
+  const countEl   = document.getElementById('count');
+  const clearBtn  = document.getElementById('clearAll');
+
+  let notes = loadNotes();
+
+  /* ---------- Storage ---------- */
+  function loadNotes() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const data = raw ? JSON.parse(raw) : [];
+      return Array.isArray(data) ? data : [];
+    } catch (e) {
+      return [];
+    }
+  }
+  function persist() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+  }
+
+  /* ---------- Helpers ---------- */
+  function hueOf(str) {
+    let h = 0;
+    for (const ch of str) h = (h * 31 + ch.charCodeAt(0)) % 360;
+    return h;
+  }
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  /* ---------- Actions ---------- */
+  function addNote(keyword, category) {
+    notes.push({
+      id: uid(),
+      keyword: keyword.trim(),
+      category: category.trim(),
+      createdAt: new Date().toISOString()
+    });
+    persist();
+    render();
+  }
+
+  function deleteNote(id) {
+    notes = notes.filter(n => n.id !== id);
+    persist();
+    render();
+  }
+
+  function clearAll() {
+    if (!notes.length) return;
+    if (confirm('Hapus SEMUA catatan? Tindakan ini tidak bisa dibatalkan.')) {
+      notes = [];
+      persist();
+      render();
+    }
+  }
+
+  /* ---------- Render ---------- */
+  function render() {
+    const q   = searchEl.value.trim().toLowerCase();
+    const cat = filterEl.value;
+
+    // Update dropdown kategori
+    const categories = [...new Set(notes.map(n => n.category))].sort((a, b) =>
+      a.localeCompare(b, 'id')
+    );
+    const currentFilter = filterEl.value;
+    filterEl.innerHTML = '<option value="">Semua kategori</option>';
+    categories.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c;
+      opt.textContent = c;
+      filterEl.appendChild(opt);
+    });
+    filterEl.value = categories.includes(currentFilter) ? currentFilter : '';
+
+    // Filter
+    const filtered = notes.filter(n => {
+      const okQ = !q ||
+        n.keyword.toLowerCase().includes(q) ||
+        n.category.toLowerCase().includes(q);
+      const okC = !cat || n.category === cat;
+      return okQ && okC;
+    });
+
+    countEl.textContent = `${filtered.length} catatan` +
+      (filtered.length !== notes.length ? ` (dari ${notes.length})` : '');
+
+    notesEl.innerHTML = '';
+
+    if (!filtered.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.textContent = notes.length
+        ? 'Tidak ada catatan yang cocok dengan pencarian/filter.'
+        : 'Belum ada catatan. Tambahkan keyword di atas 👆';
+      notesEl.appendChild(empty);
+      return;
+    }
+
+    // Kelompokkan per kategori
+    const groups = {};
+    filtered.forEach(n => {
+      if (!groups[n.category]) groups[n.category] = [];
+      groups[n.category].push(n);
+    });
+
+    Object.keys(groups)
+      .sort((a, b) => a.localeCompare(b, 'id'))
+      .forEach(category => {
+        const list = groups[category].sort((a, b) =>
+          a.keyword.localeCompare(b.keyword, 'id')
+        );
+
+        const groupEl = document.createElement('div');
+        groupEl.className = 'group';
+
+        const title = document.createElement('h2');
+        title.className = 'group-title';
+
+        const dot = document.createElement('span');
+        dot.className = 'dot';
+        dot.style.background = `hsl(${hueOf(category)} 70% 55%)`;
+
+        const name = document.createElement('span');
+        name.textContent = category;
+
+        const badge = document.createElement('span');
+        badge.className = 'badge';
+        badge.textContent = list.length;
+
+        title.append(dot, name, badge);
+        groupEl.appendChild(title);
+
+        const itemsEl = document.createElement('div');
+        itemsEl.className = 'items';
+
+        list.forEach(note => {
+          const item = document.createElement('div');
+          item.className = 'item';
+
+          const kw = document.createElement('span');
+          kw.className = 'kw';
+          kw.textContent = note.keyword;
+
+          const del = document.createElement('button');
+          del.className = 'del';
+          del.type = 'button';
+          del.title = 'Hapus';
+          del.setAttribute('aria-label', 'Hapus ' + note.keyword);
+          del.textContent = '✕';
+          del.addEventListener('click', () => deleteNote(note.id));
+
+          item.append(kw, del);
+          itemsEl.appendChild(item);
+        });
+
+        groupEl.appendChild(itemsEl);
+        notesEl.appendChild(groupEl);
+      });
+  }
+
+  /* ---------- Events ---------- */
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const kw = keywordEl.value.trim();
+    const ct = categoryEl.value.trim();
+    if (!kw || !ct) return;
+
+    // Cegah duplikat persis
+    const dup = notes.some(
+      n => n.keyword.toLowerCase() === kw.toLowerCase() &&
+           n.category.toLowerCase() === ct.toLowerCase()
+    );
+    if (dup) {
+      alert('Catatan dengan keyword & kategori yang sama sudah ada.');
+      return;
+    }
+
+    addNote(kw, ct);
+    keywordEl.value = '';
+    categoryEl.value = '';
+    keywordEl.focus();
+  });
+
+  searchEl.addEventListener('input', render);
+  filterEl.addEventListener('change', render);
+  clearBtn.addEventListener('click', clearAll);
+
+  /* ---------- Init ---------- */
+  render();
+})();
+</script>
+</body>
+</html>
